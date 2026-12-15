@@ -1,23 +1,23 @@
 targetScope = 'subscription'
 
-param location string = 'westeurope'
+param resourceGroupLocation string = 'westeurope'
+param storageLocation string = 'germanywestcentral'
 
-var resourceToken = uniqueString(subscription().subscriptionId, location)
+var resourceToken = uniqueString(subscription().subscriptionId, storageLocation)
 
 resource rg 'Microsoft.Resources/resourceGroups@2024-03-01' = {
   name: 'rg-greengrocers-web'
-  location: location
+  location: resourceGroupLocation
 }
 
-module swa 'br/public:avm/res/web/static-site:0.3.0' = {
-  name: 'client'
+module storage 'storage.bicep' = {
+  name: 'frontend-storage'
   scope: rg
   params: {
-    name: 'swa-${resourceToken}'
-    location: location
-    sku: 'Free'
+    name: 'stgg${resourceToken}'
+    location: storageLocation
   }
 }
 
-output endpoint string = swa.outputs.defaultHostname
-output staticWebAppName string = swa.outputs.name
+output accountName string = storage.outputs.accountName
+output webEndpoint string = storage.outputs.webEndpoint
