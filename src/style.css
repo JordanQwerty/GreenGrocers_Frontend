@@ -1,3 +1,5 @@
-body {
-  background-color: #f6f8f5;
+.product-img {
+  height: 150px;
+  object-fit: contain;
+  padding: 0.5rem;
 }

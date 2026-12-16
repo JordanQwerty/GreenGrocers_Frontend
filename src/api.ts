@@ -23,7 +23,14 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   if (!response.ok) {
     const text = await response.text()
-    throw new Error(text || `${response.status} ${response.statusText}`)
+    let message = text
+    try {
+      const body = JSON.parse(text)
+      message = typeof body === 'string' ? body : body.title || body.message || text
+    } catch {
+      message = text
+    }
+    throw new Error(message || `${response.status} ${response.statusText}`)
   }
 
   return response.status === 204 ? (undefined as T) : ((await response.json()) as T)
@@ -31,6 +38,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export const getProducts = (categoryId?: number) =>
   request<Product[]>(categoryId ? `/api/products?categoryId=${categoryId}` : '/api/products')
+
+export const getAlternatives = (productId: number) =>
+  request<Product[]>(`/api/products/${productId}/alternatives?max=3`)
 
 export const getCart = () => request<Cart>('/api/cart')
 
